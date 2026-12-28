@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chess Prep</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef1ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ff,#15162a);--ink:light-dark(#1d2063,#eceefb);--paper:light-dark(#fff,#23243f);--soft:light-dark(#4a4a78,#b9bbd6);--red:light-dark(#b8102c,#ff8f98)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:12vh 24px 40px}img{width:84px;height:84px;border-radius:18px;display:block}h1{font-size:34px;line-height:1.1;margin:22px 0 8px;letter-spacing:-.02em}p{margin:0 0 14px}
+label{display:block;font-weight:600;margin:20px 0 6px}input{width:100%;min-height:56px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:inherit;font:600 19px ui-monospace,monospace;letter-spacing:.04em}
+button{width:100%;min-height:56px;margin-top:12px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:600 18px system-ui,Roboto,sans-serif}button:disabled{opacity:.5}
+.bar{height:12px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin:18px 0 10px}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.err{color:var(--red);font-weight:600}.soft{color:var(--soft);font-size:15px}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="">
+<h1 id="h">Chess Prep</h1>
+<p id="say">One moment.</p>
+<form id="ask" hidden><label for="code">Your code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><button>Open the app</button></form>
+<div class="bar" id="bar" hidden><i></i></div>
+<p class="err" id="err" role="alert"></p>
+<button id="again" type="button" hidden>Try again</button>
+</main>
+<script src="vault.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = (h, t) => { $('h').textContent = h; $('say').textContent = t; };
+async function begin(code) {
+  $('err').textContent = ''; $('again').hidden = true;
+  const v = await Vault.latest(), k = await Vault.open(code);
+  let m; try { m = await Vault.manifest(v.m, k); } catch (e) { if (String(e).includes('download')) throw e; return ask('That code does not fit. Check each letter and try again.'); }
+  Vault.setKey(k); await Vault.write('code', Vault.clean(code)); history.replaceState(null, '', location.pathname);
+  $('ask').hidden = true; $('bar').hidden = false; say('Setting up', 'The first part is small. The engine and the bots follow while you use the app.');
+  await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  await Vault.fill(m, ['core'], (d, a) => { $('bar').firstElementChild.style.width = (a ? d / a * 100 : 100) + '%'; });
+  await Vault.use(m);
+  const sw = navigator.serviceWorker.controller || (await navigator.serviceWorker.ready).active, ch = new MessageChannel();
+  await new Promise(r => { ch.port1.onmessage = r; sw.postMessage('map', [ch.port2]); setTimeout(r, 3000); });
+  navigator.storage?.persist?.();
+  location.replace('./');
+}
+function ask(err) { say('Chess Prep', 'This app is private. Type the code you were given. You only need it once on this phone.'); $('ask').hidden = false; $('err').textContent = err || ''; }
+async function go(code) { try { await begin(code); } catch (e) { console.error(e); say('No connection', 'The app needs the internet for its first start only.'); $('bar').hidden = true; $('ask').hidden = true; $('again').hidden = false; $('again').onclick = () => go(code); } }
+$('ask').onsubmit = e => { e.preventDefault(); if ($('code').value.trim()) go($('code').value); };
+(async () => {
+  if (!('serviceWorker' in navigator) || !window.DecompressionStream || !crypto.subtle) return say('Please use Chrome', 'This browser cannot keep the app on your phone. Open the same link in Chrome.');
+  const code = new URLSearchParams(location.hash.slice(1)).get('code') || await Vault.read('code');
+  code ? go(code) : ask();
+})();
+</script>
+</body>
+</html>

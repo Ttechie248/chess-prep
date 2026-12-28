@@ -1,0 +1,22 @@
+{
+  "name": "Chess Prep",
+  "short_name": "Chess Prep",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef1ff",
+  "theme_color": "#eef1ff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Opening drill", "url": "drill/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Catch the mistake", "url": "spot/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Play a bot", "url": "bots/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Board and engine", "url": "board/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
